@@ -244,6 +244,7 @@ export const en = {
   "inventory.applyingMutation": "Applying confirmed mutation",
   "inventory.reviewCancellation": "Review cancellation",
   "inventory.search": "Search inventory",
+  "inventory.searchShortcut": "Press / to focus inventory search",
   "inventory.searchPlaceholder": "Search skills or sources",
   "inventory.clearSearch": "Clear inventory search",
   "inventory.shown": "{count} shown",
