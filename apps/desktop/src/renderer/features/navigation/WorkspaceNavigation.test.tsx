@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
@@ -38,28 +44,43 @@ const inventory: PublicInventoryState = {
   phase: "ready",
 };
 
+function targetState(
+  targetDefinition: WorkspaceSnapshot["target"],
+  state: PublicInventoryState = inventory,
+) {
+  return {
+    deletionBlocked: false,
+    inventory: state,
+    mutation: {
+      activeOperationId: null,
+      commandPlan: null,
+      lastError: null,
+      outcome: null,
+      phase: "idle" as const,
+      reconciliationDeadline: null,
+    },
+    target: targetDefinition,
+  };
+}
+
 function renderNavigation(state: PublicInventoryState) {
+  const onSelectTarget = vi.fn();
+  const secondTarget = {
+    ...target,
+    id: "00000000-0000-4000-8000-000000000002",
+    label: "Second device",
+    workspaceLabel: "second",
+  };
   return render(
     <LocaleProvider locale="en">
       <WorkspaceNavigation
         inventory={state}
-        onSelectTarget={vi.fn()}
+        onSelectTarget={onSelectTarget}
         onViewChange={vi.fn()}
         target={target}
         targetStates={[
-          {
-            deletionBlocked: false,
-            inventory: state,
-            mutation: {
-              activeOperationId: null,
-              commandPlan: null,
-              lastError: null,
-              outcome: null,
-              phase: "idle",
-              reconciliationDeadline: null,
-            },
-            target,
-          },
+          targetState(target, state),
+          targetState(secondTarget, state),
         ]}
         view="inventory"
       />
@@ -84,8 +105,51 @@ describe("WorkspaceNavigation rail (#179)", () => {
     ).toHaveTextContent("Active Target");
     expect(
       within(session).getByRole("button", { name: /This device/ }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(session).getByRole("button", { name: /Second device/ }),
+    ).toHaveAttribute("aria-pressed", "false");
     expect(within(session).queryByText("Targets")).toBeNull();
+  });
+
+  it("moves between Target buttons with arrow and boundary keys", () => {
+    const onSelectTarget = vi.fn();
+    render(
+      <LocaleProvider locale="en">
+        <WorkspaceNavigation
+          inventory={inventory}
+          onSelectTarget={onSelectTarget}
+          onViewChange={vi.fn()}
+          target={target}
+          targetStates={[
+            targetState(target),
+            targetState({
+              ...target,
+              id: "00000000-0000-4000-8000-000000000002",
+              label: "Second device",
+              workspaceLabel: "second",
+            }),
+          ]}
+          view="inventory"
+        />
+      </LocaleProvider>,
+    );
+
+    const session = screen.getByRole("region", { name: "Active Target" });
+    const buttons = within(session).getAllByRole("button");
+    buttons[0]?.focus();
+    fireEvent.keyDown(buttons[0]!, { key: "ArrowDown" });
+    expect(buttons[1]).toHaveFocus();
+    expect(onSelectTarget).toHaveBeenLastCalledWith(
+      "00000000-0000-4000-8000-000000000002",
+    );
+
+    fireEvent.keyDown(buttons[1]!, { key: "Home" });
+    expect(buttons[0]).toHaveFocus();
+    expect(onSelectTarget).toHaveBeenLastCalledWith(target.id);
+
+    fireEvent.keyDown(buttons[0]!, { key: "End" });
+    expect(buttons[1]).toHaveFocus();
   });
 
   it("shows the observed CLI version and never a renderer-side pin", () => {

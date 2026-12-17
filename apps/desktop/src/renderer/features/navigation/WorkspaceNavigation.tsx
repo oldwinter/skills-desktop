@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   HardDrive,
   Info,
@@ -76,6 +77,7 @@ export function WorkspaceNavigation({
     ({ scope }) => scope === "project",
   ).length;
   const globalCount = inventory.entries.length - projectCount;
+  const targetButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   return (
     <aside className="scope-rail" aria-label={t("nav.workspaceNavigation")}>
@@ -116,11 +118,49 @@ export function WorkspaceNavigation({
 
       <section className="target-section" aria-labelledby="target-heading">
         <h2 id="target-heading">{t("nav.activeTarget")}</h2>
-        {targetStates.map((state) => (
+        {targetStates.map((state, index) => (
           <button
+            aria-pressed={state.target.id === target.id}
             className={`target-row${state.target.id === target.id ? " target-row--active" : ""}`}
             key={state.target.id}
             onClick={() => onSelectTarget(state.target.id)}
+            onKeyDown={(event) => {
+              if (
+                event.altKey ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.nativeEvent.isComposing
+              ) {
+                return;
+              }
+              let nextIndex: number;
+              switch (event.key) {
+                case "ArrowDown":
+                  nextIndex = Math.min(index + 1, targetStates.length - 1);
+                  break;
+                case "ArrowUp":
+                  nextIndex = Math.max(index - 1, 0);
+                  break;
+                case "Home":
+                  nextIndex = 0;
+                  break;
+                case "End":
+                  nextIndex = targetStates.length - 1;
+                  break;
+                default:
+                  return;
+              }
+              const nextTarget = targetStates[nextIndex];
+              if (nextTarget === undefined) return;
+              event.preventDefault();
+              targetButtonRefs.current[nextIndex]?.focus();
+              onSelectTarget(nextTarget.target.id);
+            }}
+            ref={(button) => {
+              targetButtonRefs.current[index] = button;
+            }}
+            title={t("nav.targetBrowseHint")}
             type="button"
           >
             {state.target.kind === "local" ? (
