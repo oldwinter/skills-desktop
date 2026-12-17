@@ -122,6 +122,7 @@ export const zhCN: Readonly<Record<keyof typeof en, string>> = {
   "nav.pending.one": "{label}，{count} 项待处理",
   "nav.pending.other": "{label}，{count} 项待处理",
   "nav.activeTarget": "当前 Target",
+  "nav.targetBrowseHint": "用 ↑ / ↓ · Home / End 浏览 Target",
   "nav.cliVersion": "skills {version}",
   "nav.cliVersionUnobserved": "skills 版本尚未观察",
 
