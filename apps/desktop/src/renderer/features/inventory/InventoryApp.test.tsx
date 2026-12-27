@@ -533,9 +533,9 @@ describe("Local Target Inventory shell", () => {
     const addButtons = within(addScope).getAllByRole("button");
 
     expect(inventoryButtons.map((button) => button.textContent)).toEqual([
-      "All scopes",
-      "Project scope",
-      "Global scope",
+      "All scopes · 1",
+      "Project scope · 1",
+      "Global scope · 0",
     ]);
     expect(
       inventoryButtons.map((button) => button.getAttribute("aria-pressed")),

@@ -220,6 +220,7 @@ export const zhCN: Readonly<Record<keyof typeof en, string>> = {
   "inventory.sort.nameDesc": "名称 Z-A",
   "inventory.scopeFilter": "库存范围",
   "inventory.scopeFilter.all": "全部范围",
+  "inventory.scopeFilter.count": "{label} · {count}",
   "inventory.updateScope": "更新该范围",
   "inventory.updateScope.chooseFirst": "请先选择项目或全局范围",
   "inventory.empty.noMatching": "没有匹配的 Skill",

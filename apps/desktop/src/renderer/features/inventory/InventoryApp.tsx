@@ -698,6 +698,17 @@ function InventoryWorkspace({
       );
     });
   }, [inventory, query, scope]);
+  const scopeCounts = useMemo(
+    () => ({
+      global:
+        inventory?.entries.filter((entry) => entry.scope === "global").length ??
+        0,
+      project:
+        inventory?.entries.filter((entry) => entry.scope === "project").length ??
+        0,
+    }),
+    [inventory],
+  );
   const nameCollator = useMemo(
     () =>
       new Intl.Collator(locale, {
@@ -1333,16 +1344,27 @@ function InventoryWorkspace({
                   role="group"
                 >
                   {(["all", "project", "global"] as const).map((value) => (
-                    <button
-                      aria-pressed={scope === value}
-                      key={value}
-                      onClick={() => setScope(value)}
-                      type="button"
-                    >
-                      {value === "all"
-                        ? t("inventory.scopeFilter.all")
-                        : scopeFilterLabel(t, value)}
-                    </button>
+                    (() => {
+                      const label =
+                        value === "all"
+                          ? t("inventory.scopeFilter.all")
+                          : scopeFilterLabel(t, value);
+                      const count =
+                        value === "all"
+                          ? snapshot.inventory.entries.length
+                          : scopeCounts[value];
+                      return (
+                        <button
+                          aria-label={label}
+                          aria-pressed={scope === value}
+                          key={value}
+                          onClick={() => setScope(value)}
+                          type="button"
+                        >
+                          {t("inventory.scopeFilter.count", { count, label })}
+                        </button>
+                      );
+                    })()
                   ))}
                 </div>
                 <button
