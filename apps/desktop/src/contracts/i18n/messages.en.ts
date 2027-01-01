@@ -255,6 +255,7 @@ export const en = {
   "inventory.sort.nameDesc": "Name Z-A",
   "inventory.scopeFilter": "Inventory scope",
   "inventory.scopeFilter.all": "All scopes",
+  "inventory.scopeFilter.count": "{label} · {count}",
   "inventory.updateScope": "Update scope",
   "inventory.updateScope.chooseFirst": "Choose project or global scope first",
   "inventory.empty.noMatching": "No matching skills",
