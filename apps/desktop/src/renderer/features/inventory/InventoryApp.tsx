@@ -1265,6 +1265,7 @@ function InventoryWorkspace({
                   <span className="sr-only">{t("inventory.search")}</span>
                   <input
                     aria-label={t("inventory.search")}
+                    aria-keyshortcuts="/"
                     onChange={(event) => setQuery(event.currentTarget.value)}
                     onKeyDown={(event) => {
                       if (event.key === "Escape" && query !== "") {
@@ -1275,6 +1276,7 @@ function InventoryWorkspace({
                     placeholder={t("inventory.searchPlaceholder")}
                     ref={searchInputRef}
                     type="search"
+                    title={t("inventory.searchShortcut")}
                     value={query}
                   />
                   {query !== "" ? (

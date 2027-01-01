@@ -209,6 +209,7 @@ export const zhCN: Readonly<Record<keyof typeof en, string>> = {
   "inventory.applyingMutation": "正在应用已确认的变更",
   "inventory.reviewCancellation": "复核取消",
   "inventory.search": "搜索库存",
+  "inventory.searchShortcut": "按 / 聚焦库存搜索",
   "inventory.searchPlaceholder": "搜索 Skill 或来源",
   "inventory.clearSearch": "清除库存搜索",
   "inventory.shown": "显示 {count} 项",

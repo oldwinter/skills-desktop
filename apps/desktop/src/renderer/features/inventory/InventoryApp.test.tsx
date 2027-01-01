@@ -1252,6 +1252,11 @@ describe("Local Target Inventory shell", () => {
     const search = await screen.findByRole("searchbox", {
       name: "Search inventory",
     });
+    expect(search).toHaveAttribute("aria-keyshortcuts", "/");
+    expect(search).toHaveAttribute(
+      "title",
+      "Press / to focus inventory search",
+    );
     const inventoryButton = screen.getByRole("button", { name: "Inventory" });
     inventoryButton.focus();
 

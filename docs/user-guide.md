@@ -136,6 +136,7 @@ Inventory 是对当前 Target 一次只读 `npx skills list --json` 的归一化
 - 工具栏的 **Sort** 可在观测顺序、名称 A-Z 与名称 Z-A 之间切换；排序只改变当前视图顺序，不改变 Inventory 证据、筛选结果或当前选择。
 - 工具栏会显示当前可见条目数；启用搜索或范围筛选后，会显示“当前显示 / 全部”数量，便于确认筛选结果。
 - 点击搜索框里的清除按钮，或按 `Escape`，会清空搜索并把焦点留在搜索框，方便继续输入。
+- 焦点不在输入框、选择框或对话框内时，按 `/` 可直接聚焦库存搜索框；搜索框提示也会显示此快捷键。
 - 筛选后没有结果时，点 **Clear filters** 可一次清空搜索词并恢复 All scopes。
 - 点选一行，右侧 **Skill evidence** 显示 scope、harness agents、source type、declared source、revision、content fingerprint。未知证据会明确标 Unknown，不会被捏造成版本号。
 - Skill 名称大小写敏感；点标题旁的复制按钮可一键复制 exact 名称，方便在终端或文档里引用，复制成功会有确认提示。
