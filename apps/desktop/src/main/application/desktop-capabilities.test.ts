@@ -12,7 +12,10 @@ import {
   createMemoryRecoveryRecords,
   type RecoveryRecords,
 } from "../persistence/recovery-records.js";
+import { reviewSnapshotSchema } from "../../contracts/review.js";
+import { workspaceSnapshotSchema } from "../../contracts/workspace.js";
 import type { SkillsProcess } from "../adapters/local-skills-process.js";
+import { prepareMutationPlan } from "../adapters/skills-process.js";
 import {
   createLocalSkillsTargets,
   createSkillsTargetsCatalog,
@@ -6986,5 +6989,113 @@ describe("DesktopCapabilities Official Collection contract", () => {
       target.id,
       secondTarget.id,
     ]);
+  });
+
+  it("never exposes raw CLI paths on remove or update plans in Workspace or Trusted Review snapshots (ADR 0009)", async () => {
+    const requestedReviews: string[] = [];
+    const clock = () => new Date("2026-08-21T10:00:00.000Z");
+    const capabilities = createDesktopCapabilities({
+      clock,
+      id: () => `op-${requestedReviews.length + 1}`,
+      onReviewRequested: (reviewId) => requestedReviews.push(reviewId),
+      recoveryRecords: createMemoryRecoveryRecords(),
+      skillsTargets: targetsWith({
+        ...mutationNotExercised,
+        async observeInventory() {
+          return { ok: true, value: freshInventory };
+        },
+        async prepareMutation(input) {
+          const planned = prepareMutationPlan({
+            binding: {
+              generation: target.generation,
+              harnessIds: target.harnessIds,
+              targetId: target.id,
+            },
+            clock,
+            id: () => "prepared-redacted-remove",
+            input,
+          });
+          if (!planned.ok) return planned;
+          return { ok: true, value: planned.value.prepared };
+        },
+      }),
+    });
+    await capabilities.initialize();
+    const workspace = capabilities.attach(
+      {
+        endpointId: "workspace-redaction-remove",
+        role: "workspace",
+        sessionEpoch: "epoch-redaction-remove",
+      },
+      () => undefined,
+    );
+    await expect(
+      workspace.request({
+        targetId: target.id,
+        type: "inventory.refresh",
+        version: 2,
+      }),
+    ).resolves.toMatchObject({ ok: true });
+    await expect(
+      workspace.request({
+        intent: { names: ["tdd"], scope: "project", type: "remove" },
+        targetId: target.id,
+        type: "mutation.prepare",
+        version: 2,
+      }),
+    ).resolves.toEqual({
+      ok: true,
+      value: { operationId: "prepared-redacted-remove" },
+    });
+
+    const workspaceSnapshot = workspaceSnapshotSchema.parse(
+      await workspace.snapshot(),
+    );
+    expect(workspaceSnapshot.mutation.commandPlan?.affectedSkills).toEqual([
+      {
+        name: "tdd",
+        revision: { status: "unknown" },
+        scope: "project",
+      },
+    ]);
+    expect(JSON.stringify(workspaceSnapshot)).not.toMatch(
+      /SECRET_WORKSPACE|SECRET_TOKEN|SECRET_EXTENSION/,
+    );
+
+    const reviewRequested = await workspace.request({
+      preparedMutationId: "prepared-redacted-remove",
+      type: "review.request",
+      version: 2,
+    });
+    expect(reviewRequested).toMatchObject({ ok: true });
+    const reviewId = requestedReviews[0];
+    expect(reviewId).toBeDefined();
+    const review = capabilities.attach(
+      {
+        endpointId: "review-redaction-remove",
+        reviewId,
+        role: "review",
+        sessionEpoch: "epoch-redaction-remove-review",
+      },
+      () => undefined,
+    );
+    const reviewSnapshot = reviewSnapshotSchema.parse(await review.snapshot());
+    expect(reviewSnapshot).toMatchObject({
+      projection: {
+        commandPlan: {
+          affectedSkills: [
+            {
+              name: "tdd",
+              revision: { status: "unknown" },
+              scope: "project",
+            },
+          ],
+        },
+      },
+      status: "pending",
+    });
+    expect(JSON.stringify(reviewSnapshot)).not.toMatch(
+      /SECRET_WORKSPACE|SECRET_TOKEN|SECRET_EXTENSION/,
+    );
   });
 });

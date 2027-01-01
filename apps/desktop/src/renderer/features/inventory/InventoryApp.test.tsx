@@ -1566,8 +1566,7 @@ describe("Local Target Inventory shell", () => {
     ).toBeInTheDocument();
   });
 
-  it("lists CLI-reported paths on a planned removal without treating them as a command", async () => {
-    const path = "/work/skills-desktop/.agents/skills/Case-Sensitive-Skill";
+  it("lists redacted affected Skills on a planned removal without leaking paths", async () => {
     render(
       <InventoryApp
         client={clientFor({
@@ -1579,8 +1578,12 @@ describe("Local Target Inventory shell", () => {
               affectedSkills: [
                 {
                   name: "Case-Sensitive-Skill",
-                  path,
-                  revision: { status: "unknown" },
+                  revision: {
+                    authority: "npx-skills",
+                    kind: "git",
+                    status: "known",
+                    value: "abc123",
+                  },
                   scope: "project",
                 },
               ],
@@ -1592,10 +1595,10 @@ describe("Local Target Inventory shell", () => {
         })}
       />,
     );
-    expect(await screen.findByText("CLI-reported paths")).toBeInTheDocument();
-    expect(screen.getByText(path)).toBeInTheDocument();
+    expect(await screen.findByText("Affected Skills")).toBeInTheDocument();
+    expect(screen.getByText("Revision abc123")).toBeInTheDocument();
     expect(screen.getByText(/npx skills@1\.5\.23 remove/)).not.toHaveTextContent(
-      path,
+      "abc123",
     );
   });
 

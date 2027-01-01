@@ -442,7 +442,6 @@ function projectCommandPlan(plan: PreparedMutation["commandPlan"]) {
       : {
           affectedSkills: plan.affectedSkills.map((skill) => ({
             name: skill.name,
-            path: skill.path,
             revision:
               skill.revision.status === "unknown"
                 ? { status: "unknown" as const }

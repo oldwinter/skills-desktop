@@ -1959,11 +1959,17 @@ function InventoryWorkspace({
                             {snapshot.mutation.commandPlan.affectedSkills.map(
                               (skill, index) => (
                                 <li
-                                  key={`${skill.scope}:${skill.name}:${skill.path}:${index}`}
+                                  key={`${skill.scope}:${skill.name}:${index}`}
                                 >
                                   <span>{skill.name}</span>
                                   <span className="wrapping-value">
-                                    {skill.path}
+                                    {skill.revision.status === "known"
+                                      ? t("review.mutation.affectedRevision", {
+                                          value: skill.revision.value,
+                                        })
+                                      : t(
+                                          "review.mutation.affectedRevisionUnknown",
+                                        )}
                                   </span>
                                 </li>
                               ),

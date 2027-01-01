@@ -274,13 +274,13 @@ export type CommandPlanSource = z.infer<typeof commandPlanSourceSchema>;
 
 /**
  * Remove and update plans list the Fresh Inventory rows the names can affect.
- * `path` is CLI-reported evidence, not a scanned directory listing. Add plans
- * omit the field so older plans stay valid.
+ * Per ADR 0009, raw CLI-reported filesystem paths remain private inside main
+ * (bound into the Prepared Mutation digest) and never cross the IPC boundary.
+ * Add plans omit the field so older plans stay valid.
  */
 export const commandPlanAffectedSkillSchema = z
   .object({
     name: z.string().min(1).max(256),
-    path: z.string().min(1).max(8_192),
     revision: inventoryEvidenceSchema,
     scope: z.enum(["global", "project"]),
   })

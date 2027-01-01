@@ -37,9 +37,8 @@ function AffectedSkills({
       <h2 id={headingId}>{t("review.mutation.affectedSkills")}</h2>
       <ul className="review-file-list">
         {skills.map((skill, index) => (
-          <li key={`${skill.scope}:${skill.name}:${skill.path}:${index}`}>
+          <li key={`${skill.scope}:${skill.name}:${index}`}>
             <code>{skill.name}</code>
-            <small>{skill.path}</small>
             <small>
               {skill.revision.status === "known"
                 ? t("review.mutation.affectedRevision", {

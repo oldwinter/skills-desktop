@@ -445,7 +445,7 @@ describe("Trusted Review surface", () => {
     expect(closeWindow).toHaveBeenCalledOnce();
   });
 
-  it("lists CLI-reported paths on a removal review and keeps them out of the preview", async () => {
+  it("lists redacted affected Skills on a removal review and keeps revisions out of the preview", async () => {
     const client: ReviewBridge = {
       async approve() {
         return { ok: true, value: { operationId: "mutation-1" } };
@@ -459,7 +459,6 @@ describe("Trusted Review surface", () => {
                 affectedSkills: [
                   {
                     name: "tdd",
-                    path: "/work/skills-desktop/.agents/skills/tdd",
                     revision: {
                       authority: "npx-skills",
                       kind: "git",
@@ -504,16 +503,13 @@ describe("Trusted Review surface", () => {
     render(<ReviewSurface client={client} />);
     expect(
       await screen.findByRole("heading", {
-        name: "CLI-reported paths this change can affect",
+        name: "Skills this change can affect",
       }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("/work/skills-desktop/.agents/skills/tdd"),
     ).toBeInTheDocument();
     expect(screen.getByText("Revision abc123")).toBeInTheDocument();
     expect(
       screen.getByText("npx skills@1.5.23 remove tdd --agent codex --yes"),
-    ).not.toHaveTextContent("/work/skills-desktop/.agents/skills/tdd");
+    ).not.toHaveTextContent("abc123");
   });
 
   it("offers a skip-link into the review body ahead of Approve / Reject (#193)", async () => {
