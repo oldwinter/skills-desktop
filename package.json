@@ -19,7 +19,7 @@
       "glob": "15.0.21"
     },
     "extract-zip": "npm:@electron-internal/extract-zip@1.0.5",
-    "tar": "8.2.4",
+    "node-gyp": "13.2.0",
     "tmp": "0.2.7"
   },
   "scripts": {
