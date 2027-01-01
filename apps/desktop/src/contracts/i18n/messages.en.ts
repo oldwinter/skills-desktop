@@ -153,6 +153,7 @@ export const en = {
   "nav.pending.one": "{label}, {count} item pending",
   "nav.pending.other": "{label}, {count} items pending",
   "nav.activeTarget": "Active Target",
+  "nav.targetBrowseHint": "Browse Targets with ↑ / ↓ · Home / End",
   "nav.cliVersion": "skills {version}",
   "nav.cliVersionUnobserved": "skills version unobserved",
 
