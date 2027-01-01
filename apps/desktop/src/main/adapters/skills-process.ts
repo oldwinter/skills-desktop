@@ -72,13 +72,12 @@ export type CommandPlanSource =
     };
 
 /**
- * CLI-reported evidence a remove or update can affect. Paths come only from
- * the Fresh Inventory the plan is bound to. Skills Desktop does not scan
- * skill directories to invent additional paths.
+ * Redacted Fresh Inventory evidence a remove or update can affect. Raw CLI
+ * paths stay private in main and bind the Prepared Mutation digest without
+ * crossing the renderer or Trusted Review IPC boundary (ADR 0009).
  */
 export interface CommandPlanAffectedSkill {
   readonly name: string;
-  readonly path: string;
   readonly revision:
     | { readonly status: "unknown" }
     | {
@@ -88,6 +87,10 @@ export interface CommandPlanAffectedSkill {
         readonly value: string;
       };
   readonly scope: "global" | "project";
+}
+
+interface BoundAffectedSkill extends CommandPlanAffectedSkill {
+  readonly path: string;
 }
 
 export interface CommandPlan {
@@ -447,7 +450,7 @@ export function prepareMutationPlan(options: {
   const commandPlan: CommandPlan = {
     ...(affected.value === undefined
       ? {}
-      : { affectedSkills: affected.value }),
+      : { affectedSkills: affected.value.publicSkills }),
     harness:
       boundHarnessIds.length === scopedHarness.value.length
         ? (options.binding.harness ?? scopedHarness.value.join(" "))
@@ -479,6 +482,9 @@ export function prepareMutationPlan(options: {
   const digest = createHash("sha256")
     .update(
       JSON.stringify({
+        ...(affected.value === undefined
+          ? {}
+          : { affectedEvidence: affected.value.boundEvidence }),
         commandPlan,
         expiresAt,
         id,
@@ -509,13 +515,22 @@ export function prepareMutationPlan(options: {
 const MAX_AFFECTED_SKILLS = 5_000;
 
 /**
- * Lists Fresh Inventory rows a remove or update names. The path and revision
- * are copied from those rows; nothing is read from the filesystem.
+ * Lists Fresh Inventory rows a remove or update names. Raw CLI paths stay
+ * private in `boundEvidence` for the confirmation digest, while `publicSkills`
+ * projects only redacted evidence across IPC (ADR 0009). Nothing is read from
+ * the filesystem.
  */
 function affectedSkillsFor(
   mutation: NormalizedMutation,
   matchingEntries: Inventory["entries"],
-): Result<CommandPlanAffectedSkill[] | undefined, MutationPreparationError> {
+): Result<
+  | {
+      readonly boundEvidence: BoundAffectedSkill[];
+      readonly publicSkills: CommandPlanAffectedSkill[];
+    }
+  | undefined,
+  MutationPreparationError
+> {
   if (mutation.type === "add") return { ok: true, value: undefined };
   const wanted = new Set(mutation.names);
   const affected = matchingEntries.filter((entry) => wanted.has(entry.name));
@@ -534,14 +549,22 @@ function affectedSkillsFor(
       "The Fresh Inventory does not name a CLI-reported path for every selected Skill.",
     );
   }
+  const boundEvidence: BoundAffectedSkill[] = affected.map((entry) => ({
+    name: entry.name,
+    path: entry.path,
+    revision: affectedRevision(entry.revision),
+    scope: entry.scope,
+  }));
+  const publicSkills: CommandPlanAffectedSkill[] = boundEvidence.map(
+    (entry) => ({
+      name: entry.name,
+      revision: entry.revision,
+      scope: entry.scope,
+    }),
+  );
   return {
     ok: true,
-    value: affected.map((entry) => ({
-      name: entry.name,
-      path: entry.path,
-      revision: affectedRevision(entry.revision),
-      scope: entry.scope,
-    })),
+    value: { boundEvidence, publicSkills },
   };
 }
 

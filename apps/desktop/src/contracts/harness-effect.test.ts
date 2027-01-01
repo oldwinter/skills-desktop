@@ -24,7 +24,6 @@ describe("Command Plan harness effect", () => {
         affectedSkills: [
           {
             name: "tdd",
-            path: "/work/.agents/skills/tdd",
             revision: { status: "unknown" },
             scope: "project",
           },
@@ -37,7 +36,19 @@ describe("Command Plan harness effect", () => {
         affectedSkills: [
           {
             name: "tdd",
-            path: "/work/.agents/skills/tdd",
+            path: "/SECRET_PROJECT_PATH/.agents/skills/tdd",
+            revision: { status: "unknown" },
+            scope: "project",
+          },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      commandPlanSchema.safeParse({
+        ...basePlan,
+        affectedSkills: [
+          {
+            name: "tdd",
             revision: { status: "unknown" },
             scope: "project",
             scanned: true,

@@ -48,11 +48,12 @@ Trusted Review and the Inventory Command Plan render that field; a plan
 without it is read as bound unless its operation is `update`.
 
 Remove and update plans also carry `affectedSkills`: the Fresh Inventory rows
-whose names the intent selected, each with the CLI-reported `path` and
-`revision`. Add plans omit the field. The list is part of the prepared-mutation
-digest, so a changed path or revision invalidates confirmation. Skills Desktop
-does not scan skill directories to build it, and the path is evidence in the
-review surface, not an argument in the preview string.
+whose names the intent selected, projected with `name`, `scope`, and `revision`.
+Add plans omit the field. Per ADR 0009, raw CLI-reported filesystem paths stay
+private inside main and are bound into the prepared-mutation digest without
+crossing the renderer or Trusted Review IPC boundary, so a changed path or
+revision still invalidates confirmation. Skills Desktop does not scan skill
+directories to build the list, and paths never enter the preview string.
 
 The only browser-opening capability is the closed `handoff.skills-sh`
 request (ADR 0021). Main derives `skillsShHandoffs` records from Fresh

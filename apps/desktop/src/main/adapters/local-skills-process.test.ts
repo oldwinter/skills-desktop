@@ -1048,7 +1048,8 @@ describe("Local SkillsProcess mutation contract", () => {
     }
 
     // Update is CLI-unscoped: no `--agent`, and the plan says so.
-    // The affected path is the CLI-reported inventory path, not a scan.
+    // Raw CLI paths stay private in main while affectedSkills projects only
+    // redacted evidence (ADR 0009).
     expect(
       plan({ names: ["shared-skill"], scope: "project", type: "update" }),
     ).toMatchObject({
@@ -1060,7 +1061,6 @@ describe("Local SkillsProcess mutation contract", () => {
             affectedSkills: [
               {
                 name: "shared-skill",
-                path: "/workspace/.agents/skills/shared-skill",
                 revision: { status: "unknown" },
                 scope: "project",
               },
@@ -1081,9 +1081,12 @@ describe("Local SkillsProcess mutation contract", () => {
     expect(updated.ok ? updated.value.args : []).not.toContain(
       "/workspace/.agents/skills/shared-skill",
     );
+    expect(
+      updated.ok ? JSON.stringify(updated.value.prepared.commandPlan) : "",
+    ).not.toContain("/workspace/.agents/skills/shared-skill");
   });
 
-  it("binds remove and update confirmation to CLI-reported paths without scanning", () => {
+  it("binds remove and update confirmation to CLI-reported paths without leaking raw paths", () => {
     const binding = {
       generation: 1,
       harnessIds: ["codex"],
@@ -1095,7 +1098,7 @@ describe("Local SkillsProcess mutation contract", () => {
       declaredSource: { source: "example/skills", sourceType: "github" },
       extensions: {},
       name: "shared-skill",
-      path: "/workspace/.agents/skills/shared-skill",
+      path: "/SECRET_PROJECT_PATH/.agents/skills/shared-skill",
       revision: {
         authority: "npx-skills",
         kind: "git",
@@ -1137,21 +1140,27 @@ describe("Local SkillsProcess mutation contract", () => {
     expect(removed.value.prepared.commandPlan.affectedSkills).toEqual([
       {
         name: "shared-skill",
-        path: entry.path,
         revision: entry.revision,
         scope: "project",
       },
     ]);
     expect(removed.value.args).not.toContain(entry.path);
-    expect(removed.value.prepared.commandPlan.preview).not.toContain(entry.path);
+    expect(JSON.stringify(removed.value.prepared.commandPlan)).not.toContain(
+      "SECRET_PROJECT_PATH",
+    );
 
     const moved = prepare("/elsewhere/shared-skill", entry.revision.value);
     const revised = prepare(entry.path, "def456");
+    const missingPath = prepare("", entry.revision.value);
     expect(moved.ok && revised.ok).toBe(true);
+    expect(missingPath).toMatchObject({
+      error: { code: "mutation_ineligible" },
+      ok: false,
+    });
     if (!moved.ok || !revised.ok) return;
     expect(moved.value.prepared.digest).not.toBe(removed.value.prepared.digest);
     expect(revised.value.prepared.digest).not.toBe(removed.value.prepared.digest);
-    expect(moved.value.prepared.commandPlan.affectedSkills?.[0]?.path).toBe(
+    expect(JSON.stringify(moved.value.prepared.commandPlan)).not.toContain(
       "/elsewhere/shared-skill",
     );
 
