@@ -3,6 +3,15 @@
 .env.*
 !.env.example
 .scratch/
+.e2e/results/
+.e2e/logs/
+.e2e/bugbash/
+.e2e/proof/
+.e2e/sandbox/
+.e2e/report.json
+.e2e/timings.json
+.e2e/junit.xml
+.e2e/summary.md
 node_modules/
 dist/
 out/
